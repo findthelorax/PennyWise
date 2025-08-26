@@ -1,0 +1,55 @@
+:root {
+    --color-bg: #f5f6fa;
+    --color-sidebar-bg: #222;
+    --color-sidebar-text: #fff;
+    --color-primary: #1976d2;
+    --color-accent: #ff9800;
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --color-success: #4caf50;
+    --color-danger: #f44336;
+    --color-warning: #ff9800;
+    --color-1: #E0E1DD;
+    --color-2: #778DA9;
+    --color-3: #415A77;
+    --color-4: #1B263B;
+    --color-5: #0D1B2A;
+    --color-6: #9c27b0;
+    --color-7: #c2185b;
+    --color-8: #d81b60;
+    --color-9: #e91e63;
+    --color-10: #f44336;
+    --color-11: #ff5722;
+    --color-12: #ffc107;
+    --color-13: #8bc34a;
+    --color-14: #1976d2;
+    --color-15: #ff4081;
+
+    /* Text color variables */
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --border-color: #e0e0e0;
+    --card-bg: #ffffff;
+    --header-bg: #ffffff;
+}
+
+/* Dark theme overrides */
+[data-theme='dark'] {
+    --color-bg: #121212;
+    --color-sidebar-bg: #1e1e1e;
+    --color-sidebar-text: #e0e0e0;
+    --color-primary: #64b5f6;
+    --color-accent: #ffb74d;
+    --color-1: #333333;
+    --color-2: #555555;
+    --color-3: #777777;
+    --color-4: #999999;
+    --color-5: #bbbbbb;
+    
+    /* Text colors for dark mode */
+    --text-primary: #e0e0e0;
+    --text-secondary: #aaaaaa;
+    --border-color: #444444;
+    --card-bg: #2d2d2d;
+    --header-bg: #1e1e1e;
+}
