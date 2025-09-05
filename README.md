@@ -1,141 +1,140 @@
-# PennyWise
+# PennyWise - Personal Finance Management App
 
-A modern budgeting application with progressive web app capabilities.
+PennyWise is a comprehensive personal finance management application that helps you track accounts, monitor spending, set budgets, manage assets, and achieve your financial goals.
 
-## Setup Instructions
+![PennyWise Dashboard](./src/assets/plain_dashboard.jpg)
 
-### Client Setup
+## Features
 
+- **Complete Financial Dashboard**: Get a clear overview of your financial health at a glance
+- **Account Management**: Track bank accounts, credit cards, loans, and investments
+- **Transaction Tracking**: Monitor all your financial transactions in one place
+- **Budget Planning**: Create and track budgets by category and time period
+- **Bill Management**: Never miss a payment with bill tracking and reminders
+- **Asset Tracking**: Monitor your real estate, vehicles, investments, and other assets
+- **Loan Management**: Calculate interest, amortization schedules, and payment plans
+- **Financial Goals**: Set and track progress toward your financial objectives
+- **Smart Notifications**: Get alerts for due bills, budget limits, and financial milestones
+- **Dark Mode**: Easy on the eyes for late-night financial planning
+
+## Tech Stack
+
+### Frontend
+- React with TypeScript
+- React Router for navigation
+- Zustand for state management
+- React-Toastify for notifications
+- CSS with custom theming
+
+### Backend
+- Node.js with Express
+- PostgreSQL database
+- Prisma ORM
+- JWT authentication
+
+## Getting Started
+
+### Prerequisites
+- Node.js (v14 or newer)
+- PostgreSQL
+- npm or yarn
+
+### Installation
+
+1. Clone the repository
 ```bash
-npm create vite@latest client -- --template react-ts
+git clone https://github.com/yourusername/pennywise.git
+cd pennywise
+```
+
+2. Install dependencies for both client and server
+```bash
+# Install client dependencies
 cd client
 npm install
-npm install vite-plugin-pwa --save-dev
+
+# Install server dependencies
+cd ../server
+npm install
 ```
 
-### Server Setup
-
+3. Set up your environment variables
 ```bash
-mkdir server
+# In the server directory, create a .env file with:
+DATABASE_URL="postgresql://username:password@localhost:5432/pennywise"
+JWT_SECRET="your-secret-key"
+```
+
+4. Set up the database
+```bash
 cd server
-npm init -y
-
-npm install express
-npm install typescript ts-node-dev @types/node @types/express --save-dev
-
-npm install prisma @prisma/client
-npx prisma init
-npm install pg
+npx prisma migrate dev
 ```
 
+5. Start the development servers
 ```bash
-npx prisma migrate dev --name init    # Run initial migration and update database
-npx prisma generate                   # Generate Prisma client (run after editing schema)
-npx prisma studio                     # Open Prisma Studio (GUI for your database)
-npx prisma migrate dev                # Run migrations in development
-npx prisma migrate reset              # Reset the database and apply all migrations
+# Start the backend server
+cd server
+npm run dev
+
+# In a new terminal, start the frontend
+cd client
+npm run dev
 ```
 
-## Development Notes
+6. Open your browser to `http://localhost:5173` to see the app
 
-- Update `vite.config.ts` for current app information.
-- Build folder structure.
-- Move CSS into styles folder and make a `colors.css` file for color variables.
-- Make a sidebar and dashboard component.
-- Install React Icons, React Router, and start making light and dark mode.
+## Project Structure
 
-## Git Workflow
-
-### Initial Repository Setup
-
-```bash
-git init
-git remote add origin https://github.com/xxxx
-git add .
-git commit -m "Initial commit"
-git push -u origin main
+```
+pennywise/
+├── client/              # React frontend
+│   ├── public/          # Public assets
+│   ├── src/
+│   │   ├── components/  # Reusable components
+│   │   ├── pages/       # Page components
+│   │   ├── styles/      # CSS styles
+│   │   ├── stores/      # State management
+│   │   └── services/    # API services
+│   └── ...
+├── server/              # Node.js backend
+│   ├── prisma/          # Database schema and migrations
+│   ├── src/
+│   │   ├── controllers/ # Request handlers
+│   │   ├── routes/      # API routes
+│   │   ├── services/    # Business logic
+│   │   └── middleware/  # Express middleware
+│   └── ...
+└── README.md
 ```
 
-# Develop Branch
+## Planned Features
 
-```bash
-git branch develop
+- **Import/Export**: CSV imports from bank statements
+- **Financial Reports**: Generate detailed financial reports and insights
+- **Tax Preparation**: Tools to help organize information for tax filing
+- **Multi-currency Support**: Track finances across different currencies
+- **Mobile App**: Native mobile applications for on-the-go finance tracking
 
-git checkout develop
+## Contributing
 
-# Alternatively, create and switch to develop branch in one command
-git checkout -b develop
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-# Check which branch you're currently on
-git branch
-```
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-# Make changes to your files...
+## License
 
-```bash
-# Stage your changes
-git add .
+This project is licensed under the CC-ANC License - see the LICENSE file for details.
 
-# Commit your changes to develop branch
-git commit -m "Your commit message here"
+## Acknowledgments
 
-# Push the develop branch to GitHub for the first time
-git push -u origin develop
+- Icons provided by [Font Awesome](https://fontawesome.com/) and [React Icons](https://react-icons.github.io/react-icons/)
+- UI inspiration from various financial applications and services
 
-# For subsequent pushes to develop
-git push
-```
+---
 
-# Merging branches
-
-```bash
-# Switch back to main branch
-git checkout main
-
-# Pull latest changes from remote main (always do this before merging)
-git pull origin main
-
-# Merge develop branch into main
-git merge develop
-
-# Push the updated main branch to GitHub
-git push origin main
-```
-
-### Handling Merge Conflicts
-
-1. Fix conflicts in your editor  
-2. Save the files  
-3. Stage the resolved files:  
-   ```bash
-   git add .
-   ```
-4. Complete the merge:  
-   ```bash
-   git commit -m "Resolved merge conflicts"
-   ```
-
-### Branch Management
-
-```bash
-# Delete develop branch locally (optional, once merged)
-git branch -d develop
-
-# Delete develop branch on GitHub (optional)
-git push origin --delete develop
-
-# To update develop with changes from main (keeping develop in sync)
-git checkout develop
-git merge main
-```
-
-```bash
-git status                         # Show status of working directory and staging area
-git log --oneline --graph --all    # Visualize branch history
-git fetch                          # Fetch changes from remote without merging
-git pull --rebase                  # Pull with rebase instead of merge
-git stash                          # Stash uncommitted changes
-git stash pop                      # Apply stashed changes
-git diff                           # Show changes between commits, commit and working tree, etc.
-git reset --hard HEAD              # Discard all local changes
-```
+Built with ❤️ for better financial management.
