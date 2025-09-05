@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
@@ -12,4 +9,417 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// User Model
+model User {
+  id                 String               @id @default(uuid())
+  email              String               @unique
+  name               String?
+  password           String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  isVerified         Boolean              @default(false)
+  financialGoals     FinancialGoal[]
+  financialAccounts  FinancialAccount[]
+  budgets            Budget[]
+  categories         Category[]
+  bills              Bill[]
+  recurringPayments  RecurringPayment[]
+  assets             Asset[]
+  notifications      Notification[]
+}
+
+// Financial Institutions
+model FinancialInstitution {
+  id                String              @id @default(uuid())
+  name              String
+  type              InstitutionType
+  website           String?
+  logoUrl           String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  accounts          FinancialAccount[]
+}
+
+enum InstitutionType {
+  BANK
+  CREDIT_UNION
+  INVESTMENT_FIRM
+  INSURANCE
+  MORTGAGE_LENDER
+  OTHER
+}
+
+// Financial Accounts (Bank Accounts, Credit Cards, Loans, etc.)
+model FinancialAccount {
+  id                  String                @id @default(uuid())
+  nickname            String
+  accountNumber       String?
+  accountType         AccountType
+  balance             Decimal               @default(0)
+  availableBalance    Decimal?
+  creditLimit         Decimal?              @default(0)
+  interestRate        Decimal?              @default(0)
+  interestType        InterestType?
+  compoundingFrequency CompoundingFrequency?
+  minimumPayment      Decimal?              @default(0)
+  dueDate             DateTime?
+  statementDate       DateTime?
+  isOpen              Boolean               @default(true)
+  isVerified          Boolean               @default(false)
+  openDate            DateTime              @default(now())
+  closedDate          DateTime?
+  notes               String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  institutionId       String?
+  userId              String
+  parentAccountId     String?
+  
+  // Relationships
+  institution         FinancialInstitution? @relation(fields: [institutionId], references: [id])
+  user                User                  @relation(fields: [userId], references: [id])
+  parentAccount       FinancialAccount?     @relation("AccountHierarchy", fields: [parentAccountId], references: [id])
+  subAccounts         FinancialAccount[]    @relation("AccountHierarchy")
+  transactions        Transaction[]
+  recurringPayments   RecurringPayment[]
+  bills               Bill[]
+  loanDetails         LoanDetails?
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  LOAN
+  MORTGAGE
+  INVESTMENT
+  RETIREMENT
+  CD
+  MONEY_MARKET
+  LINE_OF_CREDIT
+  BROKERAGE
+  PREPAID_CARD
+  CASH
+  OTHER
+}
+
+enum InterestType {
+  FIXED
+  VARIABLE
+  SIMPLE
+  COMPOUND
+  AMORTIZED
+  DECLINING_BALANCE
+  ZERO
+}
+
+enum CompoundingFrequency {
+  DAILY
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+}
+
+// Loan-specific details
+model LoanDetails {
+  id                  String            @id @default(uuid())
+  accountId           String            @unique
+  originalAmount      Decimal
+  currentTerm         Int               // Months remaining
+  originalTerm        Int               // Total months
+  paymentFrequency    PaymentFrequency
+  nextPaymentDate     DateTime?
+  originalInterestRate Decimal
+  loanType            LoanType
+  originationDate     DateTime
+  maturityDate        DateTime
+  
+  // Relationships
+  account             FinancialAccount  @relation(fields: [accountId], references: [id])
+  paymentSchedule     LoanPayment[]
+}
+
+enum LoanType {
+  PERSONAL
+  AUTO
+  STUDENT
+  MORTGAGE
+  HOME_EQUITY
+  BUSINESS
+  PAYDAY
+  OTHER
+}
+
+enum PaymentFrequency {
+  WEEKLY
+  BI_WEEKLY
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+}
+
+// Loan Payment Schedule
+model LoanPayment {
+  id                  String            @id @default(uuid())
+  loanDetailsId       String
+  scheduledDate       DateTime
+  paymentNumber       Int
+  totalPayment        Decimal
+  principalPayment    Decimal
+  interestPayment     Decimal
+  remainingBalance    Decimal
+  isPaid              Boolean           @default(false)
+  actualPaymentDate   DateTime?
+  
+  // Relationships
+  loanDetails         LoanDetails       @relation(fields: [loanDetailsId], references: [id])
+}
+
+// Transactions
+model Transaction {
+  id                  String            @id @default(uuid())
+  amount              Decimal
+  description         String
+  date                DateTime
+  status              TransactionStatus @default(COMPLETED)
+  type                TransactionType
+  reference           String?
+  notes               String?
+  categoryId          String?
+  accountId           String
+  isRecurring         Boolean           @default(false)
+  recurringPaymentId  String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  account             FinancialAccount  @relation(fields: [accountId], references: [id])
+  category            Category?         @relation(fields: [categoryId], references: [id])
+  recurringPayment    RecurringPayment? @relation(fields: [recurringPaymentId], references: [id])
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  PAYMENT
+  FEE
+  REFUND
+  INTEREST
+  DIVIDEND
+  PURCHASE
+  CASH_ADVANCE
+  OTHER
+}
+
+// Categories for budgeting and transaction categorization
+model Category {
+  id                  String            @id @default(uuid())
+  name                String
+  type                CategoryType
+  icon                String?
+  color               String?
+  isDefault           Boolean           @default(false)
+  parentCategoryId    String?
+  userId              String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  parentCategory      Category?         @relation("CategoryHierarchy", fields: [parentCategoryId], references: [id])
+  subCategories       Category[]        @relation("CategoryHierarchy")
+  transactions        Transaction[]
+  budgetItems         BudgetItem[]
+  user                User?             @relation(fields: [userId], references: [id])
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  INVESTMENT
+}
+
+// Budgets
+model Budget {
+  id                  String            @id @default(uuid())
+  name                String
+  startDate           DateTime
+  endDate             DateTime
+  isActive            Boolean           @default(true)
+  notes               String?
+  userId              String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  user                User              @relation(fields: [userId], references: [id])
+  budgetItems         BudgetItem[]
+}
+
+// Budget items (category allocations within a budget)
+model BudgetItem {
+  id                  String            @id @default(uuid())
+  budgetId            String
+  categoryId          String
+  plannedAmount       Decimal
+  
+  // Relationships
+  budget              Budget            @relation(fields: [budgetId], references: [id])
+  category            Category          @relation(fields: [categoryId], references: [id])
+}
+
+// Bills
+model Bill {
+  id                  String            @id @default(uuid())
+  name                String
+  amount              Decimal
+  dueDate             DateTime
+  isPaid              Boolean           @default(false)
+  paidDate            DateTime?
+  notes               String?
+  accountId           String?
+  userId              String
+  recurringPaymentId  String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  account             FinancialAccount? @relation(fields: [accountId], references: [id])
+  user                User              @relation(fields: [userId], references: [id])
+  recurringPayment    RecurringPayment? @relation(fields: [recurringPaymentId], references: [id])
+}
+
+// Recurring Payments/Income
+model RecurringPayment {
+  id                  String            @id @default(uuid())
+  name                String
+  amount              Decimal
+  frequency           RecurringFrequency
+  startDate           DateTime
+  endDate             DateTime?
+  nextOccurrence      DateTime
+  isActive            Boolean           @default(true)
+  type                RecurringType
+  accountId           String?
+  userId              String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  account             FinancialAccount? @relation(fields: [accountId], references: [id])
+  user                User              @relation(fields: [userId], references: [id])
+  transactions        Transaction[]
+  bills               Bill[]
+}
+
+enum RecurringFrequency {
+  DAILY
+  WEEKLY
+  BI_WEEKLY
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+}
+
+enum RecurringType {
+  INCOME
+  EXPENSE
+}
+
+// Assets (Real Estate, Vehicles, Investments, etc.)
+model Asset {
+  id                  String            @id @default(uuid())
+  name                String
+  type                AssetType
+  value               Decimal
+  purchaseDate        DateTime?
+  purchasePrice       Decimal?
+  notes               String?
+  userId              String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  user                User              @relation(fields: [userId], references: [id])
+  assetDetails        Json?             // Flexible storage for type-specific details
+}
+
+enum AssetType {
+  REAL_ESTATE
+  VEHICLE
+  INVESTMENT
+  CRYPTOCURRENCY
+  COLLECTIBLE
+  CASH
+  PRECIOUS_METAL
+  PERSONAL_PROPERTY
+  BUSINESS
+  OTHER
+}
+
+// Financial Goals
+model FinancialGoal {
+  id                  String            @id @default(uuid())
+  name                String
+  targetAmount        Decimal
+  currentAmount       Decimal           @default(0)
+  startDate           DateTime          @default(now())
+  targetDate          DateTime
+  isCompleted         Boolean           @default(false)
+  completedDate       DateTime?
+  type                GoalType
+  notes               String?
+  userId              String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relationships
+  user                User              @relation(fields: [userId], references: [id])
+}
+
+enum GoalType {
+  SAVINGS
+  DEBT_REPAYMENT
+  PURCHASE
+  EMERGENCY_FUND
+  RETIREMENT
+  EDUCATION
+  OTHER
+}
+
+// Notifications
+model Notification {
+  id                  String            @id @default(uuid())
+  userId              String
+  title               String
+  message             String
+  type                NotificationType
+  isRead              Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  
+  // Relationships
+  user                User              @relation(fields: [userId], references: [id])
+}
+
+enum NotificationType {
+  BILL_DUE
+  LOW_BALANCE
+  UNUSUAL_ACTIVITY
+  GOAL_PROGRESS
+  BUDGET_ALERT
+  SYSTEM
+  OTHER
 }

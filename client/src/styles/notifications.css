@@ -1,0 +1,179 @@
+.notifications-page {
+	padding: 1.5rem;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.notifications-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 2rem;
+}
+
+.notifications-actions {
+	display: flex;
+	gap: 1rem;
+}
+
+.notifications-filters {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 1.5rem;
+	padding: 1rem;
+	background-color: var(--color-1);
+	border-radius: 0.5rem;
+}
+
+.filter-group {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.filter-group select {
+	padding: 0.5rem;
+	border-radius: 0.25rem;
+	border: 1px solid var(--border-color);
+	background-color: var(--color-2);
+}
+
+.sort-buttons {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.sort-btn {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--border-color);
+	border-radius: 0.25rem;
+	background-color: var(--color-1);
+	cursor: pointer;
+}
+
+.sort-btn.active {
+	background-color: var(--color-3);
+	color: var(--text-primary);
+}
+
+.notifications-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.notification-item {
+	display: flex;
+	justify-content: space-between;
+	padding: 1rem;
+	border-radius: 0.5rem;
+	background-color: var(--color-1);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	transition: all 0.2s ease;
+}
+
+.notification-item.unread {
+	border-left: 4px solid var(--color-primary);
+	background-color: rgba(25, 118, 210, 0.05);
+}
+
+.notification-item.success {
+	border-left-color: var(--color-success);
+}
+
+.notification-item.warning {
+	border-left-color: var(--color-warning);
+}
+
+.notification-item.error {
+	border-left-color: var(--color-danger);
+}
+
+.notification-content {
+	flex: 1;
+	cursor: pointer;
+}
+
+.notification-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	margin-bottom: 0.5rem;
+}
+
+.notification-header h3 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.notification-time {
+	font-size: 0.75rem;
+	color: var(--text-secondary);
+}
+
+.notification-message {
+	margin: 0;
+	margin-bottom: 0.5rem;
+	color: var(--text-primary);
+}
+
+.notification-category {
+	display: inline-block;
+	padding: 0.25rem 0.5rem;
+	font-size: 0.75rem;
+	border-radius: 1rem;
+	background-color: var(--color-2);
+	color: var(--text-primary);
+}
+
+.notification-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.notification-actions button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border: none;
+	border-radius: 50%;
+	background-color: transparent;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.notification-actions button:hover {
+	background-color: var(--header-bg);
+}
+
+.btn-mark-read {
+	color: var(--color-primary);
+}
+
+.btn-delete {
+	color: var(--color-danger);
+}
+
+.empty-state {
+	text-align: center;
+	padding: 3rem;
+	color: var(--text-secondary);
+}
+
+/* Overrides for Toast notifications */
+.Toastify__toast {
+	border-radius: 0.5rem;
+	font-family: inherit;
+}
+
+.Toastify__toast-body {
+	font-family: inherit;
+}
